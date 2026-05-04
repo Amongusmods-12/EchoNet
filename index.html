@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>OpenCord</h1>
+
+    <input id="channelId" placeholder="Channel ID" value="1">
+    <input id="author" placeholder="Name" value="Geo">
+    <input id="content" placeholder="Message">
+    <button id="join">Join</button>
+    <button id="send">Send</button>
+
+    <ul id="messages"></ul>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+      const socket = io('http://localhost:3000');
+
+      const channelId = document.getElementById('channelId');
+      const author = document.getElementById('author');
+      const content = document.getElementById('content');
+      const messages = document.getElementById('messages');
+
+      document.getElementById('join').onclick = () => {
+        socket.emit('join_channel', channelId.value);
+      };
+
+      document.getElementById('send').onclick = () => {
+        socket.emit('send_message', {
+          channelId: Number(channelId.value),
+          author: author.value,
+          content: content.value
+        });
+        content.value = '';
+      };
+
+      socket.on('new_message', (msg) => {
+        const li = document.createElement('li');
+        li.textContent = `[${msg.channelId}] ${msg.author}: ${msg.content}`;
+        messages.appendChild(li);
+      });
+    </script>
+  </body>
+</html>
